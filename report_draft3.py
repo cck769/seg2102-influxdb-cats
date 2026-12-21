@@ -2,6 +2,20 @@
 validation, incremental ablation, multi-metric heatmap and appendix."""
 import statistics as st
 
+
+
+def _sgn(v):
+    return f"+{v:.0f}" if v >= 0 else f"\u2212{-v:.0f}"
+
+
+def sci(x):
+    """Scientific notation as a x 10^n with Unicode superscripts."""
+    if x == 0:
+        return "0"
+    m, e = f"{x:.1e}".split("e")
+    sup = str.maketrans("-0123456789", "\u207b\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079")
+    return f"{m} \u00d7 10{str(int(e)).translate(sup)}"
+
 md = st.median
 
 
@@ -99,7 +113,7 @@ def sensitivity(R):
        f"the same 4,800 rows and is dominated by the fixed overhead measured by "
        f"Q0, so the latency benefit of a rollup therefore saturates at "
        f"short intervals. The hourly mean is exact at every interval (maximum "
-       f"error {max(x['max_err_mean'] for x in r):.1e} \u00b0C) because the mean "
+       f"error {sci(max(x['max_err_mean'] for x in r))} \u00b0C) because the mean "
        f"is decomposable. The hourly maximum is not: computed from rolled-up "
        f"means it underestimates the true maximum by {r[0]['max_err_max']:.2f} "
        f"\u00b0C even at 30 s, rising to {r1h['max_err_max']:.2f} \u00b0C at 1 h. "
@@ -114,7 +128,7 @@ def sensitivity(R):
     p(("fig", "fig11_rollup.png",
        "Rollup-interval trade-off: storage, dashboard latency and error of the hourly maximum."))
     rows = [[x["every"], f"{x['tsm_mb']:.2f}", f"{x['median_ms']:.0f}",
-             f"{x['p95_ms']:.0f}", f"{x['max_err_mean']:.1e}", f"{x['max_err_max']:.3f}"]
+             f"{x['p95_ms']:.0f}", sci(x['max_err_mean']), f"{x['max_err_max']:.3f}"]
             for x in r]
     p(("table", ["Interval", "TSM MB", "Median ms", "p95 ms", "Mean error °C",
                  "Max error °C"], rows,
@@ -127,7 +141,7 @@ def _nonsig_text(nonsig, ing):
     if not nonsig:
         return ""
     return (f"The exception is {', '.join(nonsig)}: at 216,000 points the "
-            f"median ratio was {ing['median_ratio']:.2f} but its confidence "
+            f"speed-up was R = {ing['median_ratio']:.2f} but its confidence "
             f"interval ({ing['ratio_ci95'][0]:.2f}\u2013{ing['ratio_ci95'][1]:.2f}) "
             f"includes 1, so no ingestion advantage over SQLite can be claimed at "
             f"this size. This agrees with E1, where the gap was smallest at "
@@ -150,60 +164,76 @@ def statistics_section(R):
     B = []
     p = B.append
     p(("h3", "Statistical Validation"))
+    def fmt_ms(c, side):
+        m, sd_ = c["mean_" + side], c["sd_" + side]
+        return f"{m:,.1f} \u00b1 {sd_:,.1f}"
+
+    def fmt_tp(c, side):
+        return f"{c['mean_' + side] / 1000:.1f}k \u00b1 {c['sd_' + side] / 1000:.1f}k"
+
+    def oriented(c, higher):
+        """Ratio, CI and effect size oriented as in (4): > 1 favours the proposed side."""
+        r, lo, hi = c["median_ratio"], c["ratio_ci95"][0], c["ratio_ci95"][1]
+        if higher:
+            return r, lo, hi, c["cohen_d"]
+        return 1 / r, 1 / hi, 1 / lo, -c["cohen_d"]
+
     desc_rows = []
     for name, metric, c, higher in comps:
-        desc_rows.append([name, metric, f"{c['n_a']}/{c['n_b']}",
-                          f"{c['mean_a']:,.1f} ± {c['sd_a']:,.1f}",
-                          f"{c['mean_b']:,.1f} ± {c['sd_b']:,.1f}"])
+        f = fmt_tp if higher else fmt_ms
+        desc_rows.append([name, metric, f"{c['n_a']}/{c['n_b']}", f(c, "a"), f(c, "b")])
     sig_rows = []
     nsig = 0
     for (name, metric, c, higher), pa in zip(comps, adj):
         sig = pa < 0.05
         nsig += sig
+        r, lo, hi, dd = oriented(c, higher)
+        rs = (lambda v: f"{v:.3f}") if r < 0.1 else (lambda v: f"{v:.2f}")
         sig_rows.append([f"{name} ({metric})", c["np_test"].split()[0], pfmt(c["t_p"]),
-                         pfmt(c["np_p"]), pfmt(pa),
-                         f"{c['median_ratio']:.2f} [{c['ratio_ci95'][0]:.2f}, {c['ratio_ci95'][1]:.2f}]",
-                         f"{c['cohen_d']:+.1f}", "Yes" if sig else "No"])
+                         pfmt(c["np_p"]), pfmt(pa), f"{rs(r)} [{rs(lo)}, {rs(hi)}]",
+                         f"{dd:+.1f}", "Yes" if sig else "No"])
     nonsig = [f"{n} ({m})" for (n, m, c, h), pa in zip(comps, adj) if pa >= 0.05]
-    q1 = e["Q1_latency_ms"]["influx_vs_sqlite"]
+    words = ["no", "one", "two", "three", "four", "five", "six"]
+    q1 = oriented(e["Q1_latency_ms"]["influx_vs_sqlite"], False)
+    q3 = oriented(e["Q3_latency_ms"]["influx_vs_sqlite"], False)
+    q4 = oriented(e["Q4_latency_ms"]["influx_vs_sqlite"], False)
+    ds = oriented(e["dashboard_latency_ms"]["rollup_vs_raw"], False)
     ing = e["ingest_216k"]["cats_vs_sqlite"]
-    q4 = e["Q4_latency_ms"]["influx_vs_sqlite"]
-    ds = e["dashboard_latency_ms"]["rollup_vs_raw"]
+    nv = oriented(e["ingest_216k"]["cats_vs_naive"], True)
     p(("p",
        "To establish that the main differences are not caused by run-to-run "
        "noise, the key comparisons were repeated as independent trials. Each "
        "method was ingested ten times, with the systems interleaved within each "
        "round to spread laptop drift evenly. Each query was executed thirty "
        "times, alternating the two systems within each iteration. Table "
-       "{T:trials} reports mean ± SD, and Fig. {F:box} shows the distributions. "
+       "{T:trials} reports mean \u00b1 SD, and Fig. {F:box} shows the distributions. "
        "Throughput samples are independent, so Welch's t-test and the "
-       "Mann–Whitney U test were applied. Query samples are paired by "
+       "Mann\u2013Whitney U test were applied. Query samples are paired by "
        "iteration, so the paired t-test and the Wilcoxon signed-rank test were "
-       "applied. Because six comparisons were "
-       "made, the non-parametric p-values were adjusted with the Holm–Bonferroni "
-       "method at α = 0.05. Effect sizes are reported as Cohen's d and as the "
-       "ratio of medians with a 95% bootstrap confidence interval (5,000 "
-       "resamples)."))
-    p(("table", ["Comparison", "Metric", "n", "Proposed (mean ± SD)",
-                 "Baseline (mean ± SD)"], desc_rows,
-       "Repeated-Trial Results (E11, Mean ± SD)", [1.6, 1.0, 0.6, 1.9, 1.9], 7.5, "wide"))
+       "applied. Because six comparisons were made, the non-parametric p-values "
+       "were adjusted with the Holm\u2013Bonferroni method at \u03b1 = 0.05. Effect "
+       "sizes are reported as Cohen's d and as the speed-up R of (4) with a 95% "
+       "bootstrap confidence interval (5,000 resamples); both are oriented so "
+       "that positive d and R > 1 favour the proposed side."))
+    p(("table", ["Comparison", "Metric", "n", "Proposed (mean \u00b1 SD)",
+                 "Baseline (mean \u00b1 SD)"], desc_rows,
+       "Repeated-Trial Results (E11, Mean \u00b1 SD)", [1.6, 1.0, 0.6, 1.9, 1.9], 7.5, "wide"))
     p(("p",
-       f"Table {{T:sig}} shows that {nsig} of the {len(comps)} comparisons remain "
-       f"significant after correction. {_nonsig_text(nonsig, ing)}CATS ingested {ing['median_ratio']:.2f}× "
-       f"as many points/s as SQLite (95% CI {ing['ratio_ci95'][0]:.2f}–"
-       f"{ing['ratio_ci95'][1]:.2f}, d = {ing['cohen_d']:+.1f}); InfluxDB's Q4 "
-       f"latency was {q4['median_ratio']:.3f} of SQLite's (CI "
-       f"{q4['ratio_ci95'][0]:.3f}–{q4['ratio_ci95'][1]:.3f}); and the rollup "
-       f"answered the dashboard in {ds['median_ratio']:.2f} of the raw-data time "
-       f"(CI {ds['ratio_ci95'][0]:.2f}–{ds['ratio_ci95'][1]:.2f}). The Q1 "
-       f"comparison is also significant but in the opposite direction: InfluxDB "
-       f"took {q1['median_ratio']:.0f}× as long as SQLite for a single-device "
-       f"lookup, which confirms the weakness reported in Section {{S:Query Latency}} rather "
-       f"than an artefact of noise. A ratio above 1 favours the proposed side "
-       f"for throughput and the baseline side for latency."))
+       f"Table {{T:sig}} shows that {words[nsig]} of the six comparisons remain "
+       f"significant after correction. {_nonsig_text(nonsig, ing)}"
+       f"CATS ingested {nv[0]:.2f}\u00d7 as fast as the high-cardinality schema "
+       f"(95% CI {nv[1]:.2f}\u2013{nv[2]:.2f}, d = {nv[3]:+.1f}). InfluxDB answered "
+       f"Q3 {q3[0]:.1f}\u00d7 and Q4 {q4[0]:.1f}\u00d7 faster than SQLite (CIs "
+       f"{q3[1]:.1f}\u2013{q3[2]:.1f} and {q4[1]:.1f}\u2013{q4[2]:.1f}), and the "
+       f"rollup answered the dashboard {ds[0]:.2f}\u00d7 faster than raw data "
+       f"(CI {ds[1]:.2f}\u2013{ds[2]:.2f}). The Q1 comparison is also significant "
+       f"but in the opposite direction: R = {q1[0]:.4f}, i.e. InfluxDB took "
+       f"{1 / q1[0]:.0f}\u00d7 as long as SQLite for a single-device lookup. This "
+       f"confirms the weakness reported in Section {{S:Query Latency}} rather than "
+       f"an artefact of noise."))
     p(("table", ["Comparison", "Test", "t p", "Non-param. p", "Holm p",
-                 "Median ratio [95% CI]", "Cohen d", "Sig."], sig_rows,
-       "Significance Tests (Holm–Bonferroni, α = 0.05)",
+                 "R [95% CI]", "Cohen d", "Sig."], sig_rows,
+       "Significance Tests (Holm\u2013Bonferroni, \u03b1 = 0.05; R and d Oriented as in (4))",
        [1.5, 0.95, 0.65, 0.8, 0.65, 1.45, 0.6, 0.4], 7.5, "wide"))
     p(("fig", "fig9_box.png",
        "Distributions of repeated trials: ingestion (n = 10), Q4 and dashboard latency (n = 30)."))
@@ -250,7 +280,7 @@ def incremental(R):
        f"the token tests, because the rollup benefit only appears on long ranges "
        f"and the token rule changes security rather than speed. Every stage "
        f"improved its target metric substantially; S3 also changed throughput "
-       f"by {(md(e[3]['pts_per_s']) / md(e[2]['pts_per_s']) - 1) * 100:+.0f}% and the "
+       f"by {_sgn((md(e[3]['pts_per_s']) / md(e[2]['pts_per_s']) - 1) * 100)}% and the "
        f"query by {e[3]['query_ms'] - e[2]['query_ms']:+.0f} ms, differences of the "
        f"same size as run-to-run variation (Table {{T:batch}})."))
     p(("table", ["Stage", "Configuration", "Ingest pts/s", "vs S0", "TSM MB",
@@ -265,7 +295,7 @@ def heatmap(R):
         ("p",
          "Fig. {F:heat} summarises all methods across six metrics on one view. Cells "
          "are shaded within each column from worst (light) to best (dark), with "
-         "the measured value printed; dashes mark metrics that were not measured "
+         "the measured value printed; n/m marks metrics that were not measured "
          "for a method rather than estimated. SQLite is best on single-device "
          "lookup (Q1) and worst on fleet-wide aggregation and storage; the "
          "high-cardinality configuration is worst on ingestion and dashboard "

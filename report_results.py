@@ -15,6 +15,20 @@ def k(x):
     return f"{x / 1000:,.1f}k"
 
 
+def sci(x):
+    """Scientific notation as a x 10^n with Unicode superscripts."""
+    if x == 0:
+        return "0"
+    m, e = f"{x:.1e}".split("e")
+    sup = str.maketrans("-0123456789", "\u207b\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079")
+    return f"{m} \u00d7 10{str(int(e)).translate(sup)}"
+
+
+def signed(v, unit="%"):
+    """Signed percentage with a true minus sign."""
+    return (f"+{v:.0f}" if v >= 0 else f"\u2212{-v:.0f}") + unit
+
+
 def pct(a, b):
     """Percentage change from b to a."""
     return (a / b - 1) * 100
@@ -139,12 +153,13 @@ def fill(text, R, repo):
             "shortened so that compacted sizes could be measured within a run. "
             f"SQLite {env['sqlite']} was used through Python "
             f"{env['python'].split()[0]}. Both systems received the same batch size "
-            f"({env['batch']} points) from one client thread unless concurrency was "
+            f"({env['batch']:,} points) from one client thread unless concurrency was "
             "the variable under test, and data generation and formatting were "
             "excluded from timing. InfluxDB query time is end-to-end over HTTP "
             "(request, Flux execution, CSV transfer); SQLite query time covers "
-            "execute() and fetchall(). Experiments E1–E6 and E7–E10 were run "
-            "in two sessions; comparisons are made within a session."),
+            "execute() and fetchall(). The experiments were run in four sessions "
+            "(E1–E6, E7–E10, E11–E14 and E15); comparisons are made "
+            "within a session."),
     }
     for a, b in rep.items():
         text = text.replace(a, b)
@@ -287,7 +302,9 @@ def results_blocks(R, repo):
        f"likely limit. SQLite also gained from parallel clients ({k(c_sq[1])} → "
        f"{k(c_sq[4])}, {c_sq[4] / c_sq[1]:.1f}×), even though it admits one writer at a "
        f"time, because client-side work overlaps with lock hand-over. At four "
-       f"writers, InfluxDB remained {c_in[4] / c_sq[4]:.1f}× faster. SQLite's "
+       f"writers, InfluxDB remained {c_in[4] / c_sq[4]:.1f}× faster; SQLite was "
+       f"measured up to four writers only, because its single-writer lock "
+       f"already serialised the writes. SQLite's "
        f"single-writer rate in this session ({k(c_sq[1])}) was higher than at the "
        f"same size in E1, a session-to-session variation on the laptop that is "
        f"reported rather than corrected."))
@@ -354,7 +371,7 @@ def results_blocks(R, repo):
        f"between single-entity lookups and multi-entity analytics."))
     p(("fig", "fig7_selectivity.png",
        "Median latency vs. number of devices for three time ranges (log–log)."))
-    p(("table", ["Range", "Devices", "Points", "SQLite ms", "InfluxDB ms", "Ratio"],
+    p(("table", ["Range", "Devices", "Points", "SQLite ms", "InfluxDB ms", "R_T (4)"],
        srow, "Query Selectivity (E9, Median of 5)",
        [0.45, 0.5, 0.6, 0.6, 0.6, 0.55]))
 
@@ -406,7 +423,7 @@ def results_blocks(R, repo):
        f"hour was counted in the following hour, producing a maximum error of "
        f"{d['v1_err']:.3f} °C over {e4['matched_windows']:,} device-hours. "
        f"Setting timeSrc to \"_start\" (Algorithm 2, lines 4 and 6) reduced the maximum "
-       f"error to {d['v2_err']:.1e} °C, i.e. floating-point rounding, because a "
+       f"error to {sci(d['v2_err'])} °C, i.e. floating-point rounding, because a "
        f"mean of equal-sized one-minute means equals the hourly mean. Means are "
        f"decomposable in this way, whereas maxima and percentiles would require the "
        f"rollup to store those aggregates explicitly. The latency gain is smaller "
@@ -465,7 +482,7 @@ def results_blocks(R, repo):
         if "pts_per_s" not in v:
             continue
         arow.append([name, k(md(v["pts_per_s"])),
-                     f"{pct(md(v['pts_per_s']), md(full['pts_per_s'])):+.0f}%",
+                     f"{signed(pct(md(v['pts_per_s']), md(full['pts_per_s'])))}",
                      f"{v['tsm_mb']:.1f}" if v["tsm_mb"] > 0 else "n/m†",
                      f"{v['query']['median_ms']:,.0f}"])
     arow.append(["− Rule 3 (no rollup)", "–", "–",
@@ -481,19 +498,19 @@ def results_blocks(R, repo):
     p(("p",
        f"Table {{T:abl}} removes one CATS rule at a time on 216,000 points (Rule 3 and "
        f"Rule 4 use the E4 and security results). Removing Rule 1 changed "
-       f"throughput by {pct(md(na_['pts_per_s']), md(full['pts_per_s'])):+.0f}%, "
+       f"throughput by {signed(pct(md(na_['pts_per_s']), md(full['pts_per_s'])))}, "
        f"TSM size from {full['tsm_mb']:.1f} to {na_['tsm_mb']:.1f} MB and query "
        f"latency from {full['query']['median_ms']:.0f} to "
        f"{na_['query']['median_ms']:,.0f} ms, the largest effect on storage and query "
        f"latency of any rule. "
        f"Reducing the batch to 100 points (Rule 2a) changed throughput by "
-       f"{pct(md(b100['pts_per_s']), md(full['pts_per_s'])):+.0f}% because each "
+       f"{signed(pct(md(b100['pts_per_s']), md(full['pts_per_s'])))} because each "
        f"request carries fixed HTTP and parsing costs. Its storage was not "
        f"measured (†) because compaction had not completed within the 60 s "
        f"wait, but the same points were written. Nanosecond timestamps with arrival "
        f"jitter (Rule 2b) changed throughput by "
-       f"{pct(md(ns['pts_per_s']), md(full['pts_per_s'])):+.0f}% and TSM size by "
-       f"{pct(ns['tsm_mb'], full['tsm_mb']):+.0f}%, because irregular timestamps "
+       f"{signed(pct(md(ns['pts_per_s']), md(full['pts_per_s'])))} and TSM size by "
+       f"{signed(pct(ns['tsm_mb'], full['tsm_mb']))}, because irregular timestamps "
        f"defeat delta-of-delta encoding [@pelkonen15]. Removing Rule 3 forfeits "
        f"the {d['ds_speedup']:.1f}× dashboard speed-up. Replacing the scoped gateway "
        f"token with an all-access token (Rule 4) allowed {len(allowed)} of {len(r4)} "
@@ -518,32 +535,36 @@ def results_blocks(R, repo):
     # ------------------------------------------------- controlled table --
     p(("h3", "Controlled Comparison of Methods"))
     p(("p",
-       "Table {T:ctrl} brings the methods together on the same workloads where "
-       "measured. The "
+       "Table {T:ctrl} brings the methods together using the repeated-trial "
+       "session (E11), in which all systems were measured interleaved on the "
+       "same day, so that no comparison crosses measurement sessions. The "
        "TSM-Bench-style baseline shares the CATS write path (Rules 1 and 2) and "
        "therefore its ingestion rate; it differs in querying raw data and in "
        "using one operator token. The high-cardinality configuration represents "
        "a common default modelling choice."))
-    sqp = e1[0]
+    e11 = R["e11_significance"]
+    ing11 = e11["ingest_216k"]["samples"]
+    ds11 = e11["dashboard_latency_ms"]["samples"]
+    p95 = lambda xs: sorted(xs)[int(round(0.95 * (len(xs) - 1)))]
     sc = R["e10b_scoped_gateway"]
     n_sc = len([a for a, c in sc.items() if 200 <= int(c) < 300])
     p(("table", ["Method", "Dataset", "Ingest pts/s", "Dashboard p95 ms",
                  "Gateway misuse"], [
-        ["SQLite (standard RDBMS)", "216k pts", k(md(sqp["sqlite_pts_per_s"])),
-         "–", "n/a"],
-        ["InfluxDB, high-cardinality", "216k pts", k(d["tp_na"]),
-         f"{e3['naive']['query']['p95_ms']:,.0f}", f"{len(allowed)}/{len(r4)}"],
-        ["TSM-Bench-style baseline", "216k / 1.73M", k(md(full["pts_per_s"])),
-         f"{d['v2_raw_p95']:.0f}", f"{len(allowed)}/{len(r4)}"],
-        ["CATS (proposed)", "216k / 1.73M", k(md(full["pts_per_s"])),
-         f"{d['v2_ds_p95']:.0f}", f"{n_sc}/{len(sc)}"],
-    ], "Controlled Comparison (Ingest: 216k Points; Dashboard: 24-h Query)",
-        [1.05, 0.55, 0.55, 0.6, 0.55]))
+        ["SQLite (standard RDBMS)", "E11", k(md(ing11["sqlite"])), "–", "n/a"],
+        ["InfluxDB, high-cardinality", "E11 / E3†", k(md(ing11["naive"])),
+         f"{e3['naive']['query']['p95_ms']:,.0f}†", f"{len(allowed)}/{len(r4)}"],
+        ["TSM-Bench-style baseline", "E11", k(md(ing11["cats"])),
+         f"{p95(ds11['raw']):.0f}", f"{len(allowed)}/{len(r4)}"],
+        ["CATS (proposed)", "E11", k(md(ing11["cats"])),
+         f"{p95(ds11['rollup']):.0f}", f"{n_sc}/{len(sc)}"],
+    ], "Controlled Comparison (Ingest: 216k Points, n = 10; Dashboard: 24-h Query, n = 30)",
+        [0.95, 0.5, 0.5, 0.75, 0.6]))
     p(("p",
-       "The high-cardinality dashboard figure is measured on its own 216,000-point "
-       "bucket (E3) and is shown for reference; the two lower rows use the same "
-       "1.73-million-point dataset. No SQLite dashboard query was run with "
-       "identical semantics, so that cell is left empty rather than estimated."))
+       "The high-cardinality dashboard figure (†) comes from E3 on its own "
+       "216,000-point bucket and is shown for reference only; the two lower "
+       "rows use the same 1.73-million-point dataset. No SQLite dashboard query "
+       "was run with identical semantics, so that cell is left empty rather "
+       "than estimated."))
 
     B += D3.heatmap(R)
 
@@ -569,7 +590,7 @@ def results_blocks(R, repo):
          "Memory", "23.9% of original memory"],
         ["This work", "CATS", "InfluxDB 2.7 vs SQLite", "Smart campus, 1.73M pts",
          "Ingest, storage, latency", f"{d['tp_ratio_big']:.1f}× ingest, "
-         f"{d['tsm_ratio']:.1f}× storage, {d['q4_speedup']:.0f}× Q4 (measured)"],
+         f"{d['tsm_ratio']:.1f}× storage, {_q4_lo(R):.0f}–{d['q4_speedup']:.0f}× Q4 (measured)"],
     ], "Comparison With Published Studies (Published vs. Measured)",
         [0.55, 0.9, 1.75, 1.35, 1.05, 1.4], 7.5))
 
@@ -617,7 +638,7 @@ def results_blocks(R, repo):
        f"unbounded tag increased cardinality {d['card_na'] / d['card_pr']:,.0f}\u00d7 "
        f"and query latency {d['qs_na'] / d['qs_pr']:.0f}\u00d7. RQ3: the rollup "
        f"reduced points {d['ds_ratio']:.0f}\u00d7 and dashboard latency "
-       f"{d['ds_speedup']:.1f}×, with an error of {d['v2_err']:.0e} °C after "
+       f"{d['ds_speedup']:.1f}×, with an error of {sci(d['v2_err'])} °C after "
        f"the window-labelling correction. RQ4: all integrity and access-control "
        f"tests produced the required outcome."))
     p(("h2", "Linking to the Literature Review"))

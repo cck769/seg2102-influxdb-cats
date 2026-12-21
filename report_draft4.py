@@ -207,7 +207,9 @@ def e15(R):
        "used in SciTSv2."))
     rows = []
     for r in a:
-        rows.append([r["label"], f"{r['series']:,}", k(md(r["pts_per_s"])),
+        lab = ("CATS (identifier as field)" if r["m"] is None else
+               f"Extra tag, {r['m']:,} value" + ("" if r["m"] == 1 else "s"))
+        rows.append([lab, f"{r['series']:,}", k(md(r["pts_per_s"])),
                      f"{r['tsm_mb']:.1f}", f"{max(r['peak_rss_mb']):.0f}",
                      f"{md(r['fleet_ms']):,.0f}", f"{md(r['one_device_ms']):,.0f}"])
     p(("p",
@@ -221,7 +223,10 @@ def e15(R):
        f"This confirms the claim that SciTSv2 cites but does not itself measure, and "
        f"({{E:card}}) describes the growth as approximately linear in S. Storing the identifier as a "
        f"field (CATS Rule 1) kept S at {cats['series']} and the fleet query at "
-       f"{md(cats['fleet_ms']):.0f} ms with no loss of information. The cardinality "
+       f"{md(cats['fleet_ms']):.0f} ms with no loss of information; the two "
+       f"200-series configurations ({md(tagged[0]['fleet_ms']):.0f} and "
+       f"{md(cats['fleet_ms']):.0f} ms) differ only by the variation of the fixed "
+       f"query overhead. The cardinality "
        f"cost is therefore a property of the schema rather than an unavoidable "
        f"property of the engine."))
     p(("table", ["Configuration", "Series", "Ingest pts/s", "TSM MB", "Peak RSS MB",
@@ -369,8 +374,8 @@ def overall(R, d, repo):
          "Summary of findings. InfluxDB with CATS was the more scalable and "
          "compact store for telemetry and the faster engine for multi-series "
          "analytics, while SQLite kept an advantage for narrow lookups. The "
-         "analytical model explains each effect: cardinality costs grow "
-         "linearly with the number of series, batching amortises a fixed "
+         "analytical model explains each effect: cardinality costs grow roughly in proportion to "
+         "the number of series, batching amortises a fixed "
          "per-request cost, storage is linear in volume, and the rollup is "
          "exact for decomposable aggregates."),
         ("p",

@@ -16,7 +16,7 @@ from report_results import results_blocks, fill
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIG = os.path.join(HERE, "figures")
-OUT = os.path.join(HERE, "SEG2102_InfluxDB_Report_DRAFT_7.docx")
+OUT = os.path.join(HERE, "SEG2102_InfluxDB_Report_DRAFT_8.docx")
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV"]
 FONT = "Times New Roman"
