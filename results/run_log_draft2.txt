@@ -1,0 +1,41 @@
+E7 influx w=1 rep=0 67,909 pts/s cpu=11% rss=278MB
+E7 influx w=1 rep=1 68,249 pts/s cpu=11% rss=297MB
+E7 influx w=1 rep=2 68,721 pts/s cpu=12% rss=277MB
+E7 influx w=2 rep=0 135,752 pts/s cpu=18% rss=312MB
+E7 influx w=2 rep=1 117,992 pts/s cpu=21% rss=312MB
+E7 influx w=2 rep=2 97,905 pts/s cpu=19% rss=300MB
+E7 influx w=4 rep=0 240,222 pts/s cpu=30% rss=294MB
+E7 influx w=4 rep=1 154,583 pts/s cpu=33% rss=312MB
+E7 influx w=4 rep=2 240,945 pts/s cpu=33% rss=313MB
+E7 influx w=8 rep=0 250,011 pts/s cpu=44% rss=382MB
+E7 influx w=8 rep=1 239,974 pts/s cpu=39% rss=383MB
+E7 influx w=8 rep=2 278,567 pts/s cpu=48% rss=374MB
+E7 sqlite w=1 rep=0 42,775 pts/s
+E7 sqlite w=1 rep=1 46,865 pts/s
+E7 sqlite w=1 rep=2 47,323 pts/s
+E7 sqlite w=2 rep=0 64,367 pts/s
+E7 sqlite w=2 rep=1 56,931 pts/s
+E7 sqlite w=2 rep=2 66,586 pts/s
+E7 sqlite w=4 rep=0 87,734 pts/s
+E7 sqlite w=4 rep=1 88,039 pts/s
+E7 sqlite w=4 rep=2 83,498 pts/s
+E8 influx {'idle': {'median_ms': 67.54259999433998, 'mean_ms': 78.39177333225962, 'sd_ms': 23.859683762651887, 'p95_ms': 120.10620000364725}, 'under_write': {'median_ms': 75.39959999849088, 'mean_ms': 86.05625882388695, 'sd_ms': 24.83431424269979, 'p95_ms': 121.35470000066562}, 'write_pts_per_s': 308017.41524687933, 'reads': 17}
+E8 sqlite {'idle': {'median_ms': 262.2122999964631, 'mean_ms': 272.772814286457, 'sd_ms': 31.64134053256901, 'p95_ms': 310.74749999970663}, 'under_write': {'median_ms': 322.31180000235327, 'mean_ms': 344.68543500018615, 'sd_ms': 76.31727364357361, 'p95_ms': 519.3483000039123}, 'write_pts_per_s': 21087.4996362759, 'reads': 60}
+E9 1 1 33.27019999414915 0.46359999396372586
+E9 1 10 29.811100001097657 28.995400003623217
+E9 1 50 84.70369999849936 79.92039999953704
+E9 1 200 85.81689999846276 97.3699999958626
+E9 6 1 16.627400000288617 2.20870000339346
+E9 6 10 29.059099993901327 265.51240000117105
+E9 6 50 47.853800002485514 248.97349999810103
+E9 6 200 109.19860000285553 503.8905999972485
+E9 24 1 22.932200001378078 7.574900002509821
+E9 24 10 22.05590000085067 842.443399997137
+E9 24 50 91.71900000364985 837.6215000025695
+E9 24 200 329.25950000208104 2542.526099998213
+E10 CATS (all rules) 87211 5.964336 52.75680000340799
+E10 - Rule 1 (unbounded tag) 47319 113.28058 13730.970299999171
+E10 - Rule 2a (batch = 100) 7761 0.0 117.44940000062343
+E10 - Rule 2b (ns timestamps) 62556 14.585336 131.17440000496572
+E10 rule4 {'read any bucket': 200, 'delete points': 204, 'create token': 201, 'delete bucket': 204}
+EXIT 0

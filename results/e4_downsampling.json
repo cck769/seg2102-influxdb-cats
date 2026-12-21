@@ -1,0 +1,24 @@
+{
+  "task_registered": true,
+  "backfill_s": 19.088029800000186,
+  "raw_temp_points": 1728000,
+  "ds_temp_points": 288000,
+  "raw_mb": 80.554283,
+  "ds_mb": 41.556792,
+  "latency": {
+    "raw": {
+      "median_ms": 142.83350000005157,
+      "mean_ms": 140.16396666678096,
+      "sd_ms": 17.367553466120654,
+      "p95_ms": 167.89479999988544
+    },
+    "downsampled": {
+      "median_ms": 84.59560000028432,
+      "mean_ms": 83.35083333325504,
+      "sd_ms": 23.892382088759117,
+      "p95_ms": 112.97130000002653
+    }
+  },
+  "hourly_mean_max_abs_err": 0.02402500000000174,
+  "matched_windows": 4800
+}

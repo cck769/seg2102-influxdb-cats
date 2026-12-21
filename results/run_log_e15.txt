@@ -1,0 +1,13 @@
+E15a CATS (id as field) 200 100689 6.0 94 33
+E15a extra tag, 1 values 200 91855 5.9 45 33
+E15a extra tag, 10 values 2000 87130 6.7 74 21
+E15a extra tag, 100 values 20000 73500 15.1 543 32
+E15a extra tag, 1080 values 216000 42939 105.1 11527 111
+E15b 1 3600 32.9 31.9 55.0 8.26
+E15b 4 3600 78.1 26.2 78.2 8.88
+E15b 8 3600 118.4 28.5 98.6 12.02
+E15b 16 3600 291.1 35.7 190.0 24.94
+E15b 24 3600 305.2 18.5 250.5 24.8
+E15c sensor {'points': 432000, 'values': 1728000, 'tsm_mb': 11.498547, 'bytes_per_value': 6.654251736111111}
+E15c random {'points': 432000, 'values': 1728000, 'tsm_mb': 12.106901, 'bytes_per_value': 7.006308449074074}
+EXIT 0

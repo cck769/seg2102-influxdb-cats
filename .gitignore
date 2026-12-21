@@ -1,0 +1,4 @@
+results/bench.sqlite*
+__pycache__/
+influxdata/
+*.docx

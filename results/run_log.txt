@@ -1,0 +1,22 @@
+E1 n=216000 rep=0 sqlite=2.43s influx=4.75s
+E1 n=216000 rep=1 sqlite=7.57s influx=3.90s
+E1 n=216000 rep=2 sqlite=5.20s influx=3.73s
+E1 n=432000 rep=0 sqlite=15.60s influx=9.92s
+E1 n=432000 rep=1 sqlite=23.99s influx=10.16s
+E1 n=432000 rep=2 sqlite=39.26s influx=13.03s
+E1 n=864000 rep=0 sqlite=79.54s influx=31.16s
+E1 n=864000 rep=1 sqlite=65.10s influx=20.64s
+E1 n=864000 rep=2 sqlite=64.73s influx=29.26s
+E1 n=1728000 rep=0 sqlite=130.39s influx=46.16s
+E1 n=1728000 rep=1 sqlite=108.98s influx=42.82s
+E1 n=1728000 rep=2 sqlite=167.26s influx=17.53s
+E2 Q0 fixed overhead (trivial query) {'influx': {'median_ms': 19.792999999481253, 'mean_ms': 22.508239999964037, 'sd_ms': 9.669803386474408, 'p95_ms': 37.33049999937066}, 'sqlite': {'median_ms': 0.03299999934824882, 'mean_ms': 0.0368200000593788, 'sd_ms': 0.01775693854288287, 'p95_ms': 0.04760000047099311}}
+E2 Q1 latest reading (1 device) {'influx': {'median_ms': 20.3468999998222, 'mean_ms': 24.78610000016488, 'sd_ms': 7.464949084433886, 'p95_ms': 34.712499999841384}, 'sqlite': {'median_ms': 0.16009999944799347, 'mean_ms': 0.16381999994337093, 'sd_ms': 0.041666999638278565, 'p95_ms': 0.1990000000660075}}
+E2 Q2 1-h window, 1-min mean (1 device) {'influx': {'median_ms': 16.96769999944081, 'mean_ms': 18.49083333327144, 'sd_ms': 8.040517941850565, 'p95_ms': 31.99029999996128}, 'sqlite': {'median_ms': 0.5245000002105371, 'mean_ms': 0.5609866667024713, 'sd_ms': 0.22057630639324557, 'p95_ms': 0.9088000006158836}}
+E2 Q3 6-h, 5-min mean, 1 building (50 devices) {'influx': {'median_ms': 106.08520000005228, 'mean_ms': 98.08906000004451, 'sd_ms': 25.94586656849406, 'p95_ms': 118.51840000053926}, 'sqlite': {'median_ms': 435.11209999996936, 'mean_ms': 713.062846666738, 'sd_ms': 648.7841172553644, 'p95_ms': 1746.4936999995189}}
+E2 Q4 24-h max per device (all 200) {'influx': {'median_ms': 112.6483999996708, 'mean_ms': 110.88103333349864, 'sd_ms': 46.51771058924698, 'p95_ms': 192.5399000001562}, 'sqlite': {'median_ms': 7008.588300000156, 'mean_ms': 6749.620600000041, 'sd_ms': 1557.1017431282662, 'p95_ms': 8719.713399999819}}
+E3 naive {'points': 216000, 'ingest_s': [7.334817399999338, 5.951283299999886, 7.1930169999996], 'pts_per_s': [29448.585863912507, 36294.69294462996, 30029.12407964725], 'series_cardinality': -1, 'disk_mb': 149.532862, 'influxd_rss_mb': 460.71808, 'query': {'median_ms': 14195.774300000267, 'mean_ms': 14428.105179999875, 'sd_ms': 669.842087774982, 'p95_ms': 15577.859399999397}}
+E3 proposed {'points': 216000, 'ingest_s': [3.343073099999856, 4.351620299999922, 3.595874999999978], 'pts_per_s': [64611.210565515095, 49636.68360495604, 60068.82886640979], 'series_cardinality': -1, 'disk_mb': 39.939001, 'influxd_rss_mb': 189.632512, 'query': {'median_ms': 113.07889999989129, 'mean_ms': 109.50387999982922, 'sd_ms': 10.397749654757918, 'p95_ms': 122.22810000002937}}
+E4 {'task_registered': True, 'backfill_s': 19.088029800000186, 'raw_temp_points': 1728000, 'ds_temp_points': 288000, 'raw_mb': 80.554283, 'ds_mb': 41.556792, 'latency': {'raw': {'median_ms': 142.83350000005157, 'mean_ms': 140.16396666678096, 'sd_ms': 17.367553466120654, 'p95_ms': 167.89479999988544}, 'downsampled': {'median_ms': 84.59560000028432, 'mean_ms': 83.35083333325504, 'sd_ms': 23.892382088759117, 'p95_ms': 112.97130000002653}}, 'hourly_mean_max_abs_err': 0.02402500000000174, 'matched_windows': 4800}
+E5 {'duplicate_redelivery': {'before': 10000, 'after': 10000}, 'last_write_wins': {'old': 22.427, 'stored': 99.999}, 'out_of_order_write_status': 204, 'type_conflict': {'status': 422, 'message': '{"code":"unprocessable entity","message":"failure writing points to database: partial write: field type conflict: input field \\"temp\\" on measurement \\"iot\\" is'}, 'q4_equal_devices': 200, 'q4_total_devices': 200, 'row_count_sqlite': 1728000, 'row_count_influx': 1728000}
+E6 {'dashboard (read iot)': {'read iot': 200, 'write iot': 403, 'read other bucket': 404, 'write other bucket': 403, 'create bucket': 401}, 'gateway (write iot)': {'read iot': 404, 'write iot': 204, 'read other bucket': 404, 'write other bucket': 403, 'create bucket': 401}, 'invalid token': {'read iot': 401}}

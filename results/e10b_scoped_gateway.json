@@ -1,0 +1,6 @@
+{
+  "read any bucket": 404,
+  "delete points": 403,
+  "create token": 401,
+  "delete bucket": 401
+}

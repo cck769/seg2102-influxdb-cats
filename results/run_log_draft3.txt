@@ -1,0 +1,32 @@
+E14 {'temp': 23.83, 'hum': 48.57, 'co2': 644.95, 'power': 116.2}
+E11 rep 0 cats=82,857 sqlite=87,411 naive=25,869
+E11 rep 1 cats=59,829 sqlite=60,864 naive=37,345
+E11 rep 2 cats=40,866 sqlite=38,481 naive=28,893
+E11 rep 3 cats=33,636 sqlite=15,817 naive=11,221
+E11 rep 4 cats=24,949 sqlite=24,459 naive=20,623
+E11 rep 5 cats=41,467 sqlite=29,530 naive=12,756
+E11 rep 6 cats=53,466 sqlite=41,622 naive=20,909
+E11 rep 7 cats=32,846 sqlite=19,887 naive=15,122
+E11 rep 8 cats=41,743 sqlite=25,838 naive=16,964
+E11 rep 9 cats=37,840 sqlite=27,118 naive=24,852
+E11 Q3 124.2 285.6
+E11 Q4 59.0 528.2
+E11 Q1 20.8 0.1
+E11 dashboard 26.6 43.0
+E12 batch 100 10200
+E12 batch 500 33205
+E12 batch 1000 38254
+E12 batch 2500 56728
+E12 batch 5000 61163
+E12 batch 10000 65599
+E12 batch 20000 66912
+E12 rollup {'every': '30s', 'tsm_mb': 3.730016, 'median_ms': 71.04160002199933, 'p95_ms': 81.12679998157546, 'max_err_mean': 5.684341886080802e-14, 'max_err_max': 1.2360000000000007}
+E12 rollup {'every': '1m', 'tsm_mb': 1.875518, 'median_ms': 73.41094998992048, 'p95_ms': 132.42440001340583, 'max_err_mean': 5.3290705182007514e-14, 'max_err_max': 1.334333333333337}
+E12 rollup {'every': '5m', 'tsm_mb': 0.385315, 'median_ms': 47.97534999670461, 'p95_ms': 54.49949996545911, 'max_err_mean': 4.973799150320701e-14, 'max_err_max': 1.5194333333333354}
+E12 rollup {'every': '15m', 'tsm_mb': 0.142991, 'median_ms': 58.2521999895107, 'p95_ms': 71.6647999943234, 'max_err_mean': 4.973799150320701e-14, 'max_err_max': 1.5617333333333363}
+E12 rollup {'every': '1h', 'tsm_mb': 0.052741, 'median_ms': 55.359300022246316, 'p95_ms': 75.83919999888167, 'max_err_mean': 0.0, 'max_err_max': 1.5846027777777714}
+E13 S0 4481 113.28 12819
+E13 S1 7405 14.59 79
+E13 S2 102344 14.59 56
+E13 S3 96090 5.96 65
+EXIT 0
