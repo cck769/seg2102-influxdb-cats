@@ -122,6 +122,13 @@ def table(doc, header, rows, caption, num, widths=None, size=7):
         for i, v in enumerate(row):
             cell_text(cells[i], str(v), size,
                       align="left" if i == 0 or len(str(v)) > 18 else "center")
+    for row in t.rows:                      # never split a row across pages
+        row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+    if len(t.rows) <= 12:                   # keep short tables in one piece
+        for row in t.rows[:-1]:
+            for c in row.cells:
+                for q in c.paragraphs:
+                    q.paragraph_format.keep_with_next = True
     if not widths:
         widths = [3.3 / len(header)] * len(header)
     if widths:
@@ -430,16 +437,18 @@ def build(results, repo):
             h1 += 1
             h2 = h3 = 0
             para(doc, f"{ROMAN[h1 - 1]}. {blk[1].upper()}", 10, align="center",
-                 indent=False, before=8, after=4, smallcaps=True)
+                 indent=False, before=8, after=4,
+                 smallcaps=True).paragraph_format.keep_with_next = True
         elif kind == "h2":
             h2 += 1
             h3 = 0
             para(doc, f"{chr(64 + h2)}. {blk[1]}", 10, italic=True,
-                 align="left", indent=False, before=5, after=3)
+                 align="left", indent=False, before=5,
+                 after=3).paragraph_format.keep_with_next = True
         elif kind == "h3":
             h3 += 1
             para(doc, f"{h3}) {blk[1]}:", 10, italic=True, align="left",
-                 indent=True, before=3, after=1)
+                 indent=True, before=3, after=1).paragraph_format.keep_with_next = True
         elif kind == "p":
             txt = R_(blk[1])
             if "_{" in txt:
@@ -535,12 +544,12 @@ def build(results, repo):
                  after=4, smallcaps=True)
         elif kind == "figA":
             p = para(doc, "", align="center", indent=False, before=4)
-            p.add_run().add_picture(os.path.join(FIG, blk[1]), width=Inches(3.3))
+            p.add_run().add_picture(os.path.join(FIG, blk[1]), width=Inches(2.3 if "A2" in blk[1] else 3.3))
             p.paragraph_format.keep_with_next = True
             para(doc, blk[2], 8, align="center", indent=False, after=6)
         elif kind == "references":
             para(doc, "REFERENCES", 10, align="center", indent=False,
-                 before=8, after=4, smallcaps=True)
+                 before=8, after=4, smallcaps=True).paragraph_format.keep_with_next = True
             for i, k in enumerate(cites.order, 1):
                 # IEEE style: justified, hanging indent, [n] in its own tab
                 # column, journal / proceedings / book titles in italics.
@@ -566,7 +575,7 @@ def build(results, repo):
             set_cols(s, 1)
             tab_n += 1
             para(doc, f"Table {ROMAN[tab_n - 1]} lists the contribution of each "
-                 "group member.", before=6)
+                 "group member.", before=6).paragraph_format.keep_with_next = True
             table(doc, ["Student Name (ID)", "Contribution",
                         "Percentage of the overall participation"],
                   [[f"[Student Name {i}] ([ID])", "[tasks]", "[ ]%"]
