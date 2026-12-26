@@ -1,0 +1,19 @@
+{
+  "duplicate_redelivery": {
+    "before": 10000,
+    "after": 10000
+  },
+  "last_write_wins": {
+    "old": 22.427,
+    "stored": 99.999
+  },
+  "out_of_order_write_status": 204,
+  "type_conflict": {
+    "status": 422,
+    "message": "{\"code\":\"unprocessable entity\",\"message\":\"failure writing points to database: partial write: field type conflict: input field \\\"temp\\\" on measurement \\\"iot\\\" is"
+  },
+  "q4_equal_devices": 200,
+  "q4_total_devices": 200,
+  "row_count_sqlite": 1728000,
+  "row_count_influx": 1728000
+}

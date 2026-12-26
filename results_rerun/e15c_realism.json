@@ -1,0 +1,14 @@
+{
+  "sensor": {
+    "points": 432000,
+    "values": 1728000,
+    "tsm_mb": 11.498547,
+    "bytes_per_value": 6.654251736111111
+  },
+  "random": {
+    "points": 432000,
+    "values": 1728000,
+    "tsm_mb": 12.106901,
+    "bytes_per_value": 7.006308449074074
+  }
+}

@@ -334,24 +334,22 @@ def appendix(R, repo):
        f"decomposition, bench2.py E4v2 and E7–E10, bench3.py E11–E14 and "
        f"bench4.py E15. make_figures.py and build_report.py regenerate every "
        f"figure, table and number in this report from results/*.json, and "
-       f"make_dashboard.py and fig_dashboard.py create and "
-       f"render the dashboard of Fig. A3. "
+       f"make_dashboard.py creates the dashboard of Fig. A3. The folder "
+       f"results_rerun holds the results of the complete re-run described in "
+       f"Section {{S:Overall Discussion}}, and screenshots shows the output of every experiment. "
        f"No external dataset is required, and no credentials other than local "
        f"test values are stored."))
     p(("h2", "InfluxDB Monitoring Dashboard"))
     p(("p",
        "A dashboard named CATS Smart-Campus Monitor was created in the "
        "InfluxDB 2.7 web interface through its API (make_dashboard.py). Fig. A3 "
-       "shows its eight cells, rendered by executing each cell's stored Flux "
-       "query against the server (fig_dashboard.py), because the evaluation "
-       "browser could not register the service worker that the web interface "
-       "uses to display query results. Four single-stat cells (stored readings, series "
+       "is a screenshot of the running dashboard with its eight cells. Four single-stat cells (stored readings, series "
        "cardinality, campus mean temperature and peak CO₂) sit above four "
-       "time-series cells. Three cells show mean temperature, CO₂ and total "
-       "power per building from the one-minute rollup tier, and the fourth "
+       "time-series cells. Three cells read the one-minute rollup tier and show mean "
+       "temperature and CO₂ per building and total campus power, and the fourth "
        "shows the raw 10 s temperature of one device. The dashboard "
        "demonstrates the intended use of the two tiers: fleet-wide panels read the compact rollup, and drill-down "
        "panels read raw data for a single series."))
     p(("figA", "figA3_dashboard.png",
-       "Fig. A3. CATS Smart-Campus Monitor dashboard (cells rendered from their stored Flux queries)."))
+       "Fig. A3. CATS Smart-Campus Monitor dashboard in the InfluxDB web interface (screenshot; times in UTC+8)."))
     return B

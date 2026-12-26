@@ -1,6 +1,8 @@
 """Draft-4 additions: analytical model (fitted to measurements), E15 results
 addressing SciTSv2's limitations, separate strengths / weaknesses relative
 to existing solutions, overall discussion and visual-representation text."""
+import json
+import os
 import statistics as st
 
 import numpy as np
@@ -367,6 +369,35 @@ def strengths_weaknesses(R, d):
     return B
 
 
+def replication():
+    """Summary of the complete re-run stored in results_rerun/."""
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results_rerun")
+    N = {n: json.load(open(os.path.join(d, n + ".json"), encoding="utf-8")) for n in
+         ("e1_ingestion", "e3_schema", "e4v2_downsampling", "e8_mixed", "e11_significance")}
+    e1 = N["e1_ingestion"][-1]
+    r1 = md(e1["influx_pts_per_s"]) / md(e1["sqlite_pts_per_s"])
+    e3 = {k_: v["query"]["median_ms"] for k_, v in N["e3_schema"].items()}
+    lat = N["e4v2_downsampling"]["latency"]
+    ds = lat["raw"]["median_ms"] / lat["downsampled_v2"]["median_ms"]
+    c = N["e11_significance"]["ingest_216k"]["cats_vs_sqlite"]
+    rise = {s_: (v["under_write"]["median_ms"] / v["idle"]["median_ms"] - 1) * 100
+            for s_, v in N["e8_mixed"].items()}
+    return ("Replication. All experiments were run again on 26 December 2026 on a new, "
+            "empty InfluxDB installation. The re-run is reported here only as a check; every other "
+            "value in this report comes from the original sessions. The main effects "
+            f"were reproduced: ingestion at 1.73 million points was again {r1:.1f}\u00d7 "
+            "faster than SQLite, compressed storage was unchanged, the unbounded tag raised the "
+            f"hourly query from {e3['proposed']:.0f} to {e3['naive']:,.0f} ms, the rollup was "
+            f"{ds:.1f}\u00d7 faster, and the integrity and access-control outcomes were "
+            "identical. Two results changed. The ingestion advantage at 216,000 points was "
+            f"significant in the re-run (R = {c['median_ratio']:.2f}, 95% CI "
+            f"{c['ratio_ci95'][0]:.2f}\u2013{c['ratio_ci95'][1]:.2f}), so its size is sensitive "
+            "to the session. Under write load, InfluxDB's median read latency rose by "
+            f"{rise['influx']:.0f}% against {rise['sqlite']:.0f}% for SQLite, although InfluxDB "
+            "remained faster in absolute terms; the smaller slowdown seen in the original "
+            "session should therefore not be generalised.")
+
+
 def overall(R, d, repo):
     return [
         ("h2", "Overall Discussion"),
@@ -386,6 +417,7 @@ def overall(R, d, repo):
          "migration. Workloads dominated by single-entity lookups or needing "
          "multi-entity transactions remain better served by a relational store "
          "or a hybrid of relational metadata and TSDB telemetry."),
+        ("p", replication()),
         ("p",
          "Limitations. The results come from synthetic data on one laptop over "
          "several sessions; absolute numbers varied between sessions, so "

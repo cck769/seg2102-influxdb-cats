@@ -1,0 +1,19 @@
+{
+  "dashboard (read iot)": {
+    "read iot": 200,
+    "write iot": 403,
+    "read other bucket": 404,
+    "write other bucket": 403,
+    "create bucket": 401
+  },
+  "gateway (write iot)": {
+    "read iot": 404,
+    "write iot": 204,
+    "read other bucket": 404,
+    "write other bucket": 403,
+    "create bucket": 401
+  },
+  "invalid token": {
+    "read iot": 401
+  }
+}

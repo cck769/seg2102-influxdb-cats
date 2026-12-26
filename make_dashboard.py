@@ -9,6 +9,7 @@ import json
 from common import _req, org_id
 
 DAY = 'start: 2026-01-01T00:00:00Z, stop: 2026-01-02T00:00:00Z'
+DAY_MS = ["1767225600000", "1767312000000"]   # the same day in epoch ms
 AXIS = {"bounds": ["", ""], "label": "", "prefix": "", "suffix": "", "base": "10",
         "scale": "linear"}
 COLORS = [{"id": "c1", "type": "scale", "hex": "#31C0F6", "name": "Nineteen Eighty Four", "value": 0},
@@ -24,8 +25,9 @@ def q(text):
 
 def xy(text, ylabel):
     ax = dict(AXIS, label=ylabel)
+    x = dict(AXIS, bounds=DAY_MS)      # show the simulated day, not "until now"
     return {"type": "xy", "queries": [q(text)], "colors": COLORS, "shape": "chronograf-v2",
-            "note": "", "showNoteWhenEmpty": False, "axes": {"x": AXIS, "y": ax},
+            "note": "", "showNoteWhenEmpty": False, "axes": {"x": x, "y": ax},
             "geom": "line", "position": "overlaid", "xColumn": "_time", "yColumn": "_value",
             "hoverDimension": "auto", "legendColorizeRows": True, "legendOpacity": 1,
             "legendOrientationThreshold": 100000000}

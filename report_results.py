@@ -607,7 +607,7 @@ def results_blocks(R, repo):
        f"Scalability. Across data volume SQLite's median throughput fell by "
        f"{d['sq_drop']:.0f}% against {d['in_drop']:.0f}% for InfluxDB; across "
        f"clients InfluxDB scaled {c_in[4] / c_in[1]:.1f}× to four writers; and "
-       f"under mixed load its read latency was less affected. Retention on the "
+       f"under mixed load its read latency was less affected in the original session. Retention on the "
        f"raw tier bounds its size, so long-term storage grows only at the rollup "
        f"rate. Horizontal scaling is not available in InfluxDB 2 OSS and was not "
        f"evaluated."))

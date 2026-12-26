@@ -1,0 +1,188 @@
+$ python bench.py e1
+[    7.94s] E1 n=216000 rep=0 sqlite=3.94s influx=2.45s
+[   13.90s] E1 n=216000 rep=1 sqlite=2.86s influx=2.90s
+[   20.96s] E1 n=216000 rep=2 sqlite=4.69s influx=2.30s
+[  105.47s] E1 n=432000 rep=0 sqlite=18.11s influx=7.58s
+[  129.48s] E1 n=432000 rep=1 sqlite=16.23s influx=7.40s
+[  159.11s] E1 n=432000 rep=2 sqlite=17.62s influx=11.55s
+[  261.56s] E1 n=864000 rep=0 sqlite=24.82s influx=21.09s
+[  299.45s] E1 n=864000 rep=1 sqlite=24.59s influx=13.00s
+[  343.59s] E1 n=864000 rep=2 sqlite=30.09s influx=13.70s
+[  526.31s] E1 n=1728000 rep=0 sqlite=70.59s influx=27.40s
+[  605.51s] E1 n=1728000 rep=1 sqlite=55.87s influx=23.05s
+[  694.54s] E1 n=1728000 rep=2 sqlite=68.14s influx=20.50s
+(exit 0, 757 s)
+
+$ python bench.py e2
+[  153.23s] E2 Q0 fixed overhead (trivial query) {'influx': {'median_ms': 30.24829999776557, 'mean_ms': 27.37078000791371, 'sd_ms': 11.191420989794025, 'p95_ms': 38.64889999385923}, 'sqlite': {'median_ms': 0.042700034100562334, 'mean_ms': 0.04139333808173736, 'sd_ms': 0.012030519255238997, 'p95_ms': 0.056200020480901}}
+[  153.51s] E2 Q1 latest reading (1 device) {'influx': {'median_ms': 9.270799986552447, 'mean_ms': 13.116100007512918, 'sd_ms': 9.561702918036296, 'p95_ms': 33.59800000907853}, 'sqlite': {'median_ms': 0.08790002902969718, 'mean_ms': 0.09195332725842793, 'sd_ms': 0.023416618680603477, 'p95_ms': 0.11579995043575764}}
+[  153.99s] E2 Q2 1-h window, 1-min mean (1 device) {'influx': {'median_ms': 29.130199982319027, 'mean_ms': 27.314899993749957, 'sd_ms': 9.174177578327516, 'p95_ms': 37.602299998980016}, 'sqlite': {'median_ms': 0.5037999944761395, 'mean_ms': 0.5126199956672887, 'sd_ms': 0.08001187264788666, 'p95_ms': 0.6258999928832054}}
+[  159.29s] E2 Q3 6-h, 5-min mean, 1 building (50 devices) {'influx': {'median_ms': 52.360499976202846, 'mean_ms': 54.22597334254533, 'sd_ms': 15.670440004703575, 'p95_ms': 78.97299999604002}, 'sqlite': {'median_ms': 160.06670001661405, 'mean_ms': 184.73746667150408, 'sd_ms': 52.26292030600125, 'p95_ms': 286.28160001244396}}
+[  174.42s] E2 Q4 24-h max per device (all 200) {'influx': {'median_ms': 64.95199998607859, 'mean_ms': 69.48466666896518, 'sd_ms': 27.996040358090035, 'p95_ms': 88.60690001165494}, 'sqlite': {'median_ms': 661.2695999792777, 'mean_ms': 686.8034066671195, 'sd_ms': 209.0277778004642, 'p95_ms': 979.7831000178121}}
+(exit 0, 176 s)
+
+$ python bench.py e3
+[  208.32s] E3 naive {'points': 216000, 'ingest_s': [6.020749400020577, 8.073636499990243, 5.528065400023479], 'pts_per_s': [35875.93265370948, 26753.743495915503, 39073.34381374768], 'series_cardinality': 216000, 'disk_mb': 149.532862, 'influxd_rss_mb': 32.169984, 'query': {'median_ms': 11430.848699994385, 'mean_ms': 11756.5782199963, 'sd_ms': 3646.4452057243725, 'p95_ms': 17520.365999953356}}
+[  312.18s] E3 proposed {'points': 216000, 'ingest_s': [3.8839092000271194, 3.515460400027223, 2.4889356999774463], 'pts_per_s': [55614.0704830308, 61442.87672770467, 86784.0820483861], 'series_cardinality': 200, 'disk_mb': 39.939001, 'influxd_rss_mb': 30.416896, 'query': {'median_ms': 82.13220001198351, 'mean_ms': 82.53091999795288, 'sd_ms': 12.40121640628843, 'p95_ms': 100.4698000033386}}
+(exit 0, 313 s)
+
+$ python bench.py e4
+[   60.17s] E4 {'task_registered': True, 'backfill_s': 11.059829099976923, 'raw_temp_points': 1728000, 'ds_temp_points': 288000, 'raw_mb': 80.554283, 'ds_mb': 41.556792, 'latency': {'raw': {'median_ms': 100.70539999287575, 'mean_ms': 101.04167332950358, 'sd_ms': 31.49395546201483, 'p95_ms': 135.6546999886632}, 'downsampled': {'median_ms': 67.93279998237267, 'mean_ms': 66.51054667308927, 'sd_ms': 16.437670188749863, 'p95_ms': 84.10480001475662}}, 'hourly_mean_max_abs_err': 0.02402500000000174, 'matched_windows': 4800}
+(exit 0, 60 s)
+
+$ python bench.py e5
+[    6.90s] E5 {'duplicate_redelivery': {'before': 10000, 'after': 10000}, 'last_write_wins': {'old': 22.427, 'stored': 99.999}, 'out_of_order_write_status': 204, 'type_conflict': {'status': 422, 'message': '{"code":"unprocessable entity","message":"failure writing points to database: partial write: field type conflict: input field \\"temp\\" on measurement \\"iot\\" is'}, 'q4_equal_devices': 200, 'q4_total_devices': 200, 'row_count_sqlite': 1728000, 'row_count_influx': 1728000}
+(exit 0, 7 s)
+
+$ python bench.py e6
+[    1.35s] E6 {'dashboard (read iot)': {'read iot': 200, 'write iot': 403, 'read other bucket': 404, 'write other bucket': 403, 'create bucket': 401}, 'gateway (write iot)': {'read iot': 404, 'write iot': 204, 'read other bucket': 404, 'write other bucket': 403, 'create bucket': 401}, 'invalid token': {'read iot': 401}}
+(exit 0, 1 s)
+
+$ python storage_detail.py
+[   94.47s] E1b {'tsm_mb': 5.964336, 'index_mb': 0.42023299999999997, 'series_mb': 33.554432, 'wal_mb': 0.0, 'total_mb': 39.939001, 'points': 216000, 'values': 1080000, 'bytes_per_value_tsm': 5.5225333333333335}
+[  192.79s] E1b {'tsm_mb': 11.817081, 'index_mb': 0.4202330000000001, 'series_mb': 33.554432, 'wal_mb': 0.0, 'total_mb': 45.791745999999996, 'points': 432000, 'values': 2160000, 'bytes_per_value_tsm': 5.470870833333334}
+[  299.58s] E1b {'tsm_mb': 23.370192, 'index_mb': 0.420233, 'series_mb': 33.554432, 'wal_mb': 0.0, 'total_mb': 57.344857, 'points': 864000, 'values': 4320000, 'bytes_per_value_tsm': 5.409766666666667}
+[  424.26s] E1b {'tsm_mb': 46.563044, 'index_mb': 0.43680700000000006, 'series_mb': 33.554432, 'wal_mb': 0.0, 'total_mb': 80.554283, 'points': 1728000, 'values': 8640000, 'bytes_per_value_tsm': 5.389241203703704}
+[  523.91s] E3b naive {'tsm_mb': 113.28058, 'index_mb': 2.6978499999999994, 'series_mb': 33.554432, 'wal_mb': 0.0, 'total_mb': 149.532862}
+[  618.16s] E3b proposed {'tsm_mb': 5.964336, 'index_mb': 0.42023299999999997, 'series_mb': 33.554432, 'wal_mb': 0.0, 'total_mb': 39.939001}
+[  618.23s] E4b {'iot': {'tsm_mb': 46.563044, 'index_mb': 0.4368270000000001, 'series_mb': 33.554432, 'wal_mb': 0.000151, 'total_mb': 80.55445399999999}, 'iot_1m': {'tsm_mb': 7.722919, 'index_mb': 0.2794410000000001, 'series_mb': 33.554432, 'wal_mb': 0.0, 'total_mb': 41.556792}}
+(exit 0, 619 s)
+
+$ python load_day1.py
+[   33.59s] loaded
+(exit 0, 34 s)
+
+$ python bench2.py e4v2
+[   75.79s] E4v2 {'task_registered': True, 'backfill_s': 12.404458200035151, 'matched_windows': 4800, 'max_abs_err': 5.3290705182007514e-14, 'tsm_raw_mb': 46.563044, 'tsm_ds_mb': 7.722919, 'latency': {'raw': {'median_ms': 84.08349996898323, 'mean_ms': 80.10921998647973, 'sd_ms': 20.009124617278584, 'p95_ms': 105.48889997880906}, 'downsampled_v2': {'median_ms': 44.49390002992004, 'mean_ms': 47.382119992592685, 'sd_ms': 11.873510024345604, 'p95_ms': 60.303599981125444}}}
+(exit 0, 76 s)
+
+$ python bench2.py e7
+[   10.00s] E7 influx w=1 rep=0 83,314 pts/s cpu=10% rss=526MB
+[   16.32s] E7 influx w=1 rep=1 80,192 pts/s cpu=9% rss=527MB
+[   22.76s] E7 influx w=1 rep=2 79,744 pts/s cpu=10% rss=522MB
+[   26.15s] E7 influx w=2 rep=0 170,376 pts/s cpu=17% rss=521MB
+[   29.79s] E7 influx w=2 rep=1 159,185 pts/s cpu=18% rss=522MB
+[   34.58s] E7 influx w=2 rep=2 111,792 pts/s cpu=19% rss=542MB
+[   37.18s] E7 influx w=4 rep=0 296,267 pts/s cpu=35% rss=530MB
+[   42.15s] E7 influx w=4 rep=1 170,007 pts/s cpu=35% rss=618MB
+[   44.95s] E7 influx w=4 rep=2 273,567 pts/s cpu=34% rss=591MB
+[   48.98s] E7 influx w=8 rep=0 262,855 pts/s cpu=60% rss=697MB
+[   52.14s] E7 influx w=8 rep=1 373,433 pts/s cpu=47% rss=735MB
+[   55.49s] E7 influx w=8 rep=2 294,585 pts/s cpu=55% rss=735MB
+[   66.55s] E7 sqlite w=1 rep=0 40,770 pts/s
+[   75.02s] E7 sqlite w=1 rep=1 51,454 pts/s
+[   84.24s] E7 sqlite w=1 rep=2 47,169 pts/s
+[   90.66s] E7 sqlite w=2 rep=0 67,893 pts/s
+[   97.22s] E7 sqlite w=2 rep=1 66,543 pts/s
+[  101.40s] E7 sqlite w=2 rep=2 105,172 pts/s
+[  104.48s] E7 sqlite w=4 rep=0 142,193 pts/s
+[  107.87s] E7 sqlite w=4 rep=1 129,547 pts/s
+[  112.99s] E7 sqlite w=4 rep=2 85,214 pts/s
+(exit 0, 113 s)
+
+$ python bench2.py e8
+[    7.54s] E8 influx {'idle': {'median_ms': 51.544399990234524, 'mean_ms': 59.9792533282501, 'sd_ms': 19.031162389889708, 'p95_ms': 81.98600000469014}, 'under_write': {'median_ms': 91.66755000478588, 'mean_ms': 94.16483749737381, 'sd_ms': 22.443490337516735, 'p95_ms': 129.12060000235215}, 'write_pts_per_s': 299168.04276016384, 'reads': 16}
+[  123.70s] E8 sqlite {'idle': {'median_ms': 253.62089998088777, 'mean_ms': 260.8976571355015, 'sd_ms': 25.727145873966773, 'p95_ms': 291.7528999969363}, 'under_write': {'median_ms': 279.02789996005595, 'mean_ms': 408.19544901537216, 'sd_ms': 418.3549284916437, 'p95_ms': 719.2498000222258}, 'write_pts_per_s': 20767.2187452056, 'reads': 51}
+(exit 0, 124 s)
+
+$ python bench2.py e9
+[    1.32s] E9 1 1 33.3107000333257 0.42479997500777245
+[    1.79s] E9 1 10 35.87680001510307 23.729100008495152
+[    2.46s] E9 1 50 32.187199976760894 46.61160003161058
+[    3.52s] E9 1 200 48.74160001054406 62.24399997154251
+[    3.72s] E9 6 1 26.638799987267703 1.457099977415055
+[    5.52s] E9 6 10 21.44199999747798 190.06410002475604
+[    8.71s] E9 6 50 63.173300004564226 279.0378999779932
+[   15.58s] E9 6 200 205.72649996029213 945.514099963475
+[   15.94s] E9 24 1 24.108999990858138 10.886100004427135
+[   25.43s] E9 24 10 45.77100003371015 1208.1926999962889
+[   38.43s] E9 24 50 100.00610002316535 1020.3319000429474
+[   52.56s] E9 24 200 220.34780000103638 1454.233500000555
+(exit 0, 53 s)
+
+$ python bench2.py e10
+[   73.89s] E10 CATS (all rules) 70456 5.964336 112.5956000178121
+[  260.24s] E10 - Rule 1 (unbounded tag) 19745 113.28058 12281.87710000202
+[  388.75s] E10 - Rule 2a (batch = 100) 9760 5.964336 78.26209999620914
+[  458.94s] E10 - Rule 2b (ns timestamps) 65979 14.585336 78.07889999821782
+[  459.51s] E10 rule4 {'read any bucket': 200, 'delete points': 204, 'create token': 201, 'delete bucket': 204}
+(exit 0, 460 s)
+
+$ python bench2.py e10b
+[    1.85s] E10b scoped gateway {'read any bucket': 404, 'delete points': 403, 'create token': 401, 'delete bucket': 401}
+(exit 0, 2 s)
+
+$ python bench3.py e11
+[   40.84s] E11 rep 0 cats=37,006 sqlite=30,285 naive=25,875
+[   70.62s] E11 rep 1 cats=26,972 sqlite=26,941 naive=17,413
+[   95.55s] E11 rep 2 cats=41,516 sqlite=29,198 naive=19,048
+[  121.77s] E11 rep 3 cats=60,810 sqlite=25,216 naive=16,642
+[  145.52s] E11 rep 4 cats=47,590 sqlite=34,076 naive=18,606
+[  171.95s] E11 rep 5 cats=48,659 sqlite=24,873 naive=18,194
+[  195.44s] E11 rep 6 cats=62,675 sqlite=32,666 naive=18,818
+[  219.20s] E11 rep 7 cats=65,997 sqlite=33,175 naive=17,102
+[  242.95s] E11 rep 8 cats=46,660 sqlite=24,302 naive=24,119
+[  270.08s] E11 rep 9 cats=33,178 sqlite=30,013 naive=18,072
+[  402.89s] E11 Q3 172.3 577.2
+[  429.45s] E11 Q4 92.7 641.4
+[  430.70s] E11 Q1 16.6 0.1
+[  496.42s] E11 dashboard 69.9 94.2
+(exit 0, 498 s)
+
+$ python bench3.py e12
+[   87.03s] E12 batch 100 8501
+[  113.14s] E12 batch 500 24134
+[  130.48s] E12 batch 1000 38553
+[  142.56s] E12 batch 2500 55299
+[  152.29s] E12 batch 5000 68606
+[  160.84s] E12 batch 10000 81164
+[  168.58s] E12 batch 20000 88064
+[  217.50s] E12 rollup {'every': '30s', 'tsm_mb': 3.730016, 'median_ms': 93.25079998234287, 'p95_ms': 107.09349997341633, 'max_err_mean': 5.684341886080802e-14, 'max_err_max': 1.2360000000000007}
+[  262.73s] E12 rollup {'every': '1m', 'tsm_mb': 1.875518, 'median_ms': 85.86484999977984, 'p95_ms': 119.57909999182448, 'max_err_mean': 5.3290705182007514e-14, 'max_err_max': 1.334333333333337}
+[  305.59s] E12 rollup {'every': '5m', 'tsm_mb': 0.385315, 'median_ms': 83.2203000318259, 'p95_ms': 100.33859999384731, 'max_err_mean': 4.973799150320701e-14, 'max_err_max': 1.5194333333333354}
+[  347.78s] E12 rollup {'every': '15m', 'tsm_mb': 0.142991, 'median_ms': 67.32549998559989, 'p95_ms': 80.58080001501366, 'max_err_mean': 4.973799150320701e-14, 'max_err_max': 1.5617333333333363}
+[  389.46s] E12 rollup {'every': '1h', 'tsm_mb': 0.052741, 'median_ms': 64.95595001615584, 'p95_ms': 105.77899997588247, 'max_err_mean': 0.0, 'max_err_max': 1.5846027777777714}
+(exit 0, 390 s)
+
+$ python bench3.py e13
+[  386.66s] E13 S0 3203 113.28 11838
+[  547.23s] E13 S1 7771 14.59 99
+[  631.78s] E13 S2 77814 14.59 86
+[  716.40s] E13 S3 75041 5.96 89
+(exit 0, 718 s)
+
+$ python bench3.py e14
+[   18.60s] E14 {'temp': 23.83, 'hum': 48.57, 'co2': 644.95, 'power': 116.2}
+(exit 0, 19 s)
+
+$ python bench4.py e15a
+[   76.70s] E15a CATS (id as field) 200 61601 6.0 62 28
+[  150.08s] E15a extra tag, 1 values 200 64244 5.9 85 20
+[  225.63s] E15a extra tag, 10 values 2000 55913 6.7 162 10
+[  308.38s] E15a extra tag, 100 values 20000 44568 15.1 783 28
+[  477.47s] E15a extra tag, 1080 values 216000 25031 105.1 10201 70
+(exit 0, 478 s)
+
+$ python bench4.py e15b
+[   34.64s] E15b 1 3600 30.7 37.1 45.1 4.56
+[   69.58s] E15b 4 3600 50.8 20.1 65.3 7.58
+[  106.54s] E15b 8 3600 76.8 17.5 84.2 8.32
+[  147.49s] E15b 16 3600 122.7 19.4 117.6 13.22
+[  195.64s] E15b 24 3600 178.3 31.6 258.7 39.55
+(exit 0, 196 s)
+
+$ python bench4.py e15c
+[   86.48s] E15c sensor {'points': 432000, 'values': 1728000, 'tsm_mb': 11.498547, 'bytes_per_value': 6.654251736111111}
+[  171.11s] E15c random {'points': 432000, 'values': 1728000, 'tsm_mb': 12.106901, 'bytes_per_value': 7.006308449074074}
+(exit 0, 172 s)
+
+$ python make_dashboard.py
+[    0.67s] dashboard 11d86948ef31e000
+(exit 0, 1 s)
+
+$ python fig_dashboard.py
+(exit 0, 5 s)
+
+$ python make_figures.py
+(exit 0, 11 s)
+

@@ -51,6 +51,79 @@ both are kept for transparency.
 
 ---
 
+## Screenshots
+
+The terminal images are drawn from the recorded output of the re-run (`results_rerun/run_log.txt`).
+The Part 11 images are direct browser captures of the InfluxDB web interface.
+
+### Part 1: Setup and dataset
+
+![Part 1: Setup and dataset](screenshots/part01_4_results.png)
+
+More: [1 health](screenshots/part01_1_health.png), [2 code](screenshots/part01_2_code.png), [3 run e14](screenshots/part01_3_run_e14.png), [5 chart](screenshots/part01_5_chart.png)
+
+### Part 2: Ingestion and storage (E1)
+
+![Part 2: Ingestion and storage (E1)](screenshots/part02_3_results.png)
+
+More: [1 run e1](screenshots/part02_1_run_e1.png), [2 run storage](screenshots/part02_2_run_storage.png), [4 chart](screenshots/part02_4_chart.png)
+
+### Part 3: Query speed (E2)
+
+![Part 3: Query speed (E2)](screenshots/part03_2_results.png)
+
+More: [1 run e2](screenshots/part03_1_run_e2.png), [3 chart](screenshots/part03_3_chart.png)
+
+### Part 4: Schema design (E3)
+
+![Part 4: Schema design (E3)](screenshots/part04_3_results.png)
+
+More: [1 code](screenshots/part04_1_code.png), [2 run e3](screenshots/part04_2_run_e3.png)
+
+### Part 5: Rollup tier (E4)
+
+![Part 5: Rollup tier (E4)](screenshots/part05_3_results.png)
+
+More: [1 code](screenshots/part05_1_code.png), [2 run e4v2](screenshots/part05_2_run_e4v2.png)
+
+### Part 6: Integrity and access control (E5, E6)
+
+![Part 6: Integrity and access control (E5, E6)](screenshots/part06_3_results.png)
+
+More: [1 run e5](screenshots/part06_1_run_e5.png), [2 run e6](screenshots/part06_2_run_e6.png)
+
+### Part 7: Load and concurrency (E7-E9)
+
+![Part 7: Load and concurrency (E7-E9)](screenshots/part07_4_results.png)
+
+More: [1 run e7](screenshots/part07_1_run_e7.png), [2 run e8](screenshots/part07_2_run_e8.png), [3 run e9](screenshots/part07_3_run_e9.png), [5 chart](screenshots/part07_5_chart.png)
+
+### Part 8: Testing each rule (E10, E13)
+
+![Part 8: Testing each rule (E10, E13)](screenshots/part08_4_results.png)
+
+More: [1 run e10](screenshots/part08_1_run_e10.png), [2 run e10b](screenshots/part08_2_run_e10b.png), [3 run e13](screenshots/part08_3_run_e13.png)
+
+### Part 9: Repeated trials and batch size (E11, E12)
+
+![Part 9: Repeated trials and batch size (E11, E12)](screenshots/part09_3_results.png)
+
+More: [1 run e11](screenshots/part09_1_run_e11.png), [2 run e12](screenshots/part09_2_run_e12.png), [4 chart](screenshots/part09_4_chart.png)
+
+### Part 10: SciTSv2 limitations (E15)
+
+![Part 10: SciTSv2 limitations (E15)](screenshots/part10_4_results.png)
+
+More: [1 run e15a](screenshots/part10_1_run_e15a.png), [2 run e15b](screenshots/part10_2_run_e15b.png), [3 run e15c](screenshots/part10_3_run_e15c.png), [5 chart](screenshots/part10_5_chart.png)
+
+### Part 11: InfluxDB web interface
+
+![Part 11: InfluxDB web interface](screenshots/part11_6_dashboard.png)
+
+More: [1 signin](screenshots/part11_1_signin.png), [2 buckets](screenshots/part11_2_buckets.png), [3 tasks](screenshots/part11_3_tasks.png), [4 tokens](screenshots/part11_4_tokens.png), [5 dashboards](screenshots/part11_5_dashboards.png)
+
+---
+
 ## Repository structure
 
 | Path | Purpose |
@@ -63,11 +136,14 @@ both are kept for transparency.
 | `bench4.py` | E15: tests the stated limitations of SciTSv2 (cardinality sweep, fields sweep, data realism) |
 | `load_day1.py` | Reloads one day of data into bucket `iot` (needed before `bench2.py` / `bench3.py`) |
 | `make_dashboard.py` | Creates the "CATS Smart-Campus Monitor" dashboard in the InfluxDB web UI |
-| `fig_dashboard.py` | Renders that dashboard's cells from their stored Flux queries |
+| `fig_dashboard.py` | Optional: redraws that dashboard's cells from their stored Flux queries |
+| `show_results.py` | Prints each part's results: report values next to the re-run values |
 | `make_figures.py` | Builds every figure in `figures/` from `results/*.json` |
 | `build_report.py`, `report_*.py` | Regenerate the Word report (latest draft) from the results |
 | `results/` | Raw JSON results and run logs |
-| `figures/` | All report figures (PNG, 300 dpi) |
+| `results_rerun/` | Complete re-run of 26 Dec 2026 with its timestamped log (a check, not used for the report's tables) |
+| `figures/` | All report figures (PNG) |
+| `screenshots/` | Output of every experiment, plus the InfluxDB web interface |
 
 ---
 

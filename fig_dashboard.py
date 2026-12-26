@@ -13,7 +13,7 @@ from make_dashboard import CELLS
 
 S.apply()
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "figures", "figA3_dashboard.png")
+OUT = os.path.join(HERE, "figures", "dashboard_rendered.png")
 SERIES = [BLUE, TEAL, AMBER, VERM]
 
 

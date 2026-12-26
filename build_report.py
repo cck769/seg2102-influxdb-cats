@@ -6,6 +6,7 @@ from docx import Document
 from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
@@ -16,7 +17,7 @@ from report_results import results_blocks, fill
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIG = os.path.join(HERE, "figures")
-OUT = os.path.join(HERE, "SEG2102_InfluxDB_Report_DRAFT_8.docx")
+OUT = os.path.join(HERE, "SEG2102_InfluxDB_Report_DRAFT_9.docx")
 
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV"]
 FONT = "Times New Roman"
@@ -256,6 +257,22 @@ def render_equation(doc, mathml, number):
     pf.keep_together = True
 
 # ----------------------------------------------------------------- build --
+# a web address, or a DOI (without the full stop that ends the reference)
+LINK_RE = re.compile(r"(https?://\S+|10\.\d{4,}/\S*[^\s.])")
+
+
+def add_link(p, text, url, size):
+    """Append a clickable external hyperlink to paragraph p."""
+    rid = p.part.relate_to(url, RT.HYPERLINK, is_external=True)
+    h = OxmlElement("w:hyperlink")
+    h.set(qn("r:id"), rid)
+    run = p.add_run(text)
+    style_run(run, size)
+    run.font.color.rgb = RGBColor(0x05, 0x63, 0xC1)
+    h.append(run._r)
+    p._p.append(h)
+
+
 def build(results, repo):
     doc = Document()
     st = doc.styles["Normal"]
@@ -534,8 +551,15 @@ def build(results, repo):
                 p.paragraph_format.space_after = Pt(1)
                 style_run(p.add_run(f"[{i}]\t"), 8)
                 for j, part in enumerate(REFS[k].split("*")):
-                    if part:
-                        style_run(p.add_run(part), 8, italic=(j % 2 == 1))
+                    for piece in LINK_RE.split(part):
+                        if not piece:
+                            continue
+                        if LINK_RE.fullmatch(piece):
+                            url = piece if piece.startswith("http") else \
+                                "https://doi.org/" + piece
+                            add_link(p, piece, url, 8)
+                        else:
+                            style_run(p.add_run(piece), 8, italic=(j % 2 == 1))
         elif kind == "contrib":
             s = doc.add_section(WD_SECTION.CONTINUOUS)
             page_setup(s)
@@ -552,6 +576,19 @@ def build(results, repo):
             raise ValueError(kind)
 
     unused = [k for k in REFS if k not in cites.order]
+    # make the repository address clickable wherever it appears in the text
+    for p in doc.paragraphs:
+        for run in list(p.runs):
+            if repo in run.text:
+                size = run.font.size.pt if run.font.size else 10
+                pre, post = run.text.split(repo, 1)
+                add_link(p, repo, repo, size)
+                h = p._p[-1]
+                run.text = pre
+                run._r.addnext(h)
+                tail = p.add_run(post)
+                style_run(tail, size)
+                h.addnext(tail._r)
     doc.save(OUT)
     return OUT, len(cites.order), unused, fig_n, tab_n
 
